@@ -1,0 +1,500 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sticker Dojo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centred column on a pale "desk". A header with a die-cut sticker mascot, five progress pips, then a lesson card and a challenge board per level. */
+:root{
+  --bg:#eaf0f6; --surface:#ffffff; --ink:#142033; --muted:#566478; --line:#d2dce8;
+  --accent:#0b77c4; --accent-ink:#ffffff; --pink:#ff5d8f;
+  --good:#16794c; --good-bg:#e1f5ea; --bad:#b3302f; --bad-bg:#fde8e7; --info-bg:#e3f0fb;
+  --checkA:#b9c5d2; --checkB:#cdd7e2;
+  --font-display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1622; --surface:#17212f; --ink:#e8eef6; --muted:#9aa8ba; --line:#2b384b;
+    --accent:#4db3f5; --accent-ink:#06121f; --pink:#ff7fa6;
+    --good:#5fd69b; --good-bg:#12301f; --bad:#ff8582; --bad-bg:#3a1c1d; --info-bg:#152a40;
+    --checkA:#3a4859; --checkB:#465569; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1622; --surface:#17212f; --ink:#e8eef6; --muted:#9aa8ba; --line:#2b384b;
+  --accent:#4db3f5; --accent-ink:#06121f; --pink:#ff7fa6;
+  --good:#5fd69b; --good-bg:#12301f; --bad:#ff8582; --bad-bg:#3a1c1d; --info-bg:#152a40;
+  --checkA:#3a4859; --checkB:#465569; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.1;text-wrap:balance}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:48px;height:48px;flex:none}
+.brand h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.score{font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted);font-size:.95rem}
+.score b{color:var(--ink);font-size:1.25rem;font-family:var(--font-display)}
+.pips{display:flex;gap:8px;align-items:center}
+.pip{height:8px;flex:1;border-radius:99px;background:var(--line)}
+.pip.done{background:var(--good)}
+.pip.now{background:var(--accent)}
+.pipbar{display:flex;flex-direction:column;gap:6px}
+.pipbar small{color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
+.lesson{background:var(--info-bg);border-radius:10px;padding:12px 16px}
+.lesson p{margin:0 0 6px}
+.lesson ul{margin:0;padding-left:20px}
+.lesson li{margin:2px 0}
+.task{font-weight:600;margin:0}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.file:focus-visible,.chip:focus-visible,.slot:focus-visible,.drag:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{min-height:1.5em;font-weight:500;border-radius:10px;padding:0;transition:none}
+.fb.bad,.fb.good,.fb.info{padding:10px 14px}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb.good{background:var(--good-bg);color:var(--good)}
+.fb.info{background:var(--info-bg);color:var(--ink)}
+
+/* level 1 */
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.file{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.file[aria-pressed="true"]{border-color:var(--accent);background:var(--info-bg)}
+.file .nm{font-weight:600;font-family:var(--font-display);overflow-wrap:anywhere}
+.file .mt{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.file .why{font-size:.82rem;margin-top:4px}
+.file.ok{border-color:var(--good)} .file.ok .why{color:var(--good)}
+.file.no{border-color:var(--bad)} .file.no .why{color:var(--bad)}
+
+/* level 2 */
+.stageRow{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.stage{width:100%;max-width:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);flex:none;line-height:0}
+.stage svg{width:100%;height:auto;display:block}
+.steps{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--accent-ink)}
+.step.on .tick{background:var(--good);border-color:var(--good)}
+.step.on .tick::after{content:"\2713"}
+.erase{cursor:crosshair}
+
+/* level 3 */
+.cvsWrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.cvs,.pfp{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);touch-action:none;
+  background:conic-gradient(var(--checkA) 25%,var(--checkB) 0 50%,var(--checkA) 0 75%,var(--checkB) 0) 0 0/24px 24px}
+.cvs{width:100%;max-width:340px;aspect-ratio:1;flex:none}
+.safe{position:absolute;inset:4%;border:2px dashed var(--accent);border-radius:4px;pointer-events:none}
+.drag{position:absolute;cursor:grab;touch-action:none;aspect-ratio:1;line-height:0}
+.drag:active{cursor:grabbing}
+.drag svg{width:100%;height:100%;display:block;pointer-events:none}
+.ctl{flex:1;min-width:200px;display:flex;flex-direction:column;gap:12px}
+.ctl label{font-weight:600;display:block;margin-bottom:4px}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.dim{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+
+/* level 4 */
+.pfp{width:280px;height:280px;max-width:100%;flex:none;background:#8fd0ff;border-radius:12px}
+.photo{position:absolute;left:0;top:0;width:520px;height:520px;transform-origin:0 0;cursor:grab;touch-action:none;line-height:0}
+.photo svg{width:520px;height:520px;display:block;pointer-events:none}
+.mask{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
+  box-shadow:0 0 0 400px rgba(10,18,30,.72);border:2px solid #fff;pointer-events:none}
+.preview{display:flex;flex-direction:column;align-items:center;gap:6px}
+.preview .pv{width:64px;height:64px;border-radius:50%;overflow:hidden;position:relative;border:1px solid var(--line);background:#8fd0ff}
+.preview small{color:var(--muted)}
+
+/* level 5 */
+.order{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;list-style:none}
+.slot{font:inherit;text-align:left;width:100%;display:flex;gap:12px;align-items:center;background:transparent;color:var(--ink);border:2px dashed var(--line);border-radius:10px;padding:8px 12px;min-height:46px;cursor:pointer}
+.slot .n{font-family:var(--font-display);font-weight:800;color:var(--muted);width:1.2em;flex:none}
+.slot.filled{border-style:solid;border-color:var(--accent);background:var(--info-bg)}
+.slot.ok{border-color:var(--good);background:var(--good-bg)}
+.slot.no{border-color:var(--bad);background:var(--bad-bg)}
+.pool{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px;text-align:left}
+.chip:disabled{visibility:hidden}
+
+/* finale */
+.final{align-items:center;text-align:center}
+.final .big{font-family:var(--font-display);font-weight:800;font-size:3rem;line-height:1}
+.final ul{text-align:left;margin:0;padding-left:20px}
+.badge{width:96px;height:96px}
+@media (prefers-reduced-motion: no-preference){
+  .pip{transition:background .2s}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="outline" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
+      <feFlood flood-color="#ffffff"/>
+      <feComposite in2="d" operator="in" result="w"/>
+      <feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+  const $=(s,r=document)=>r.querySelector(s);
+  function h(tag,attrs,...kids){
+    const e=document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs||{})){
+      if(k==='class')e.className=v;
+      else if(k==='html')e.innerHTML=v;
+      else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+      else e.setAttribute(k,v);
+    }
+    for(const c of kids.flat()) if(c!=null) e.append(c.nodeType?c:document.createTextNode(c));
+    return e;
+  }
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+  /* Mochi, the mascot: an original round cat, drawn in a 200x200 box */
+  function mochi(outlined){
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g'+(outlined?' filter="url(#outline)"':'')+'>'+
+      '<path d="M40 70 L52 14 L96 44Z" fill="#ff8fb3"/><path d="M160 70 L148 14 L104 44Z" fill="#ff8fb3"/>'+
+      '<path d="M54 54 L58 30 L78 44Z" fill="#ffc2d6"/><path d="M146 54 L142 30 L122 44Z" fill="#ffc2d6"/>'+
+      '<circle cx="100" cy="112" r="78" fill="#ff8fb3"/>'+
+      '<ellipse cx="72" cy="104" rx="9" ry="12" fill="#142033"/><ellipse cx="128" cy="104" rx="9" ry="12" fill="#142033"/>'+
+      '<circle cx="75" cy="99" r="3.5" fill="#fff"/><circle cx="131" cy="99" r="3.5" fill="#fff"/>'+
+      '<circle cx="54" cy="128" r="11" fill="#ff5d8f" opacity=".6"/><circle cx="146" cy="128" r="11" fill="#ff5d8f" opacity=".6"/>'+
+      '<path d="M86 128 Q93 140 100 130 Q107 140 114 128" stroke="#142033" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '</g></svg>';
+  }
+
+  const S={lvl:0,score:0,mist:0,done:false};
+
+  const LEVELS=[
+    {name:'Check the file',
+     lesson:['Telegram stickers are small images with a transparent background. A static sticker file must be:',
+       ['PNG or WEBP format','One side exactly 512 px, the other 512 px or less','Under 512 KB']],
+     task:'Tap every file Telegram would accept as a static sticker, then press Check.',
+     run:lvl1},
+    {name:'Cut it out',
+     lesson:['A sticker is only the subject. Remove the background so it is transparent, then add a white outline so it stays readable on light and dark chats.'],
+     task:'Do both steps, then export.',
+     run:lvl2},
+    {name:'Fit the canvas',
+     lesson:['Your cutout sits on a 512 × 512 px canvas. Make it big so it reads at small sizes, but leave a thin margin so nothing is clipped.'],
+     task:'Drag Mochi and use the size slider until it fills the canvas inside the dashed margin.',
+     run:lvl3},
+    {name:'Crop a profile pic',
+     lesson:['Telegram shows profile pictures as circles, so the corners of your photo are cut off. Centre the face and keep it large enough to recognise.'],
+     task:'Drag the photo and zoom until the face is centred in the circle and fills most of it.',
+     run:lvl4},
+    {name:'Publish the pack',
+     lesson:['You make a sticker pack by chatting with the official @Stickers bot. Upload each image as a file, not as a compressed photo.'],
+     task:'Tap the steps in the order you would do them.',
+     run:lvl5}
+  ];
+
+  function render(){
+    const app=$('#app'); app.replaceChildren();
+    const n=LEVELS.length;
+    app.append(
+      h('header',{class:'top'},
+        h('div',{class:'brand'},h('span',{html:mochi(true)}),h('h1',{},'Sticker Dojo')),
+        h('div',{class:'score'},'Score ',h('b',{},String(S.score)))),
+      h('div',{class:'pipbar'},
+        h('small',{},S.lvl>=n?'All levels cleared':'Level '+(S.lvl+1)+' of '+n),
+        h('div',{class:'pips'},LEVELS.map((_,i)=>h('div',{class:'pip'+(i<S.lvl?' done':i===S.lvl?' now':'')}))))
+    );
+    if(S.lvl>=n){finale(app);return;}
+    const L=LEVELS[S.lvl];
+    const fb=h('div',{class:'fb',role:'status','aria-live':'polite'});
+    const next=h('button',{class:'btn',hidden:''},S.lvl===n-1?'See my results':'Next level',);
+    next.addEventListener('click',()=>{S.lvl++;S.mist=0;S.done=false;render();window.scrollTo({top:0});});
+    S.done=false;
+    const ctx={
+      say(msg,kind){fb.textContent=msg;fb.className='fb '+(kind||'');},
+      miss(msg){S.mist++;ctx.say(msg,'bad');},
+      win(msg){
+        if(S.done)return; S.done=true;
+        const gain=Math.max(20,100-S.mist*25); S.score+=gain;
+        ctx.say(msg+' +'+gain+' points','good');
+        next.hidden=false; $('.score b').textContent=S.score; next.focus();
+      }
+    };
+    const lesson=h('div',{class:'lesson'},
+      h('p',{},L.lesson[0]),
+      L.lesson[1]?h('ul',{},L.lesson[1].map(t=>h('li',{},t))):null);
+    const board=h('div',{class:'board'});
+    app.append(h('section',{class:'card'},
+      h('h2',{},(S.lvl+1)+'. '+L.name),lesson,h('p',{class:'task'},L.task),board,fb,h('div',{class:'row'},next)));
+    L.run(board,ctx);
+  }
+
+  /* ---------- Level 1: size check ---------- */
+  function lvl1(box,ctx){
+    const files=[
+      {n:'cat.png',w:512,hh:512,f:'PNG',kb:180,ok:true,why:'Right format, 512 px side, small file.'},
+      {n:'selfie.jpg',w:512,hh:512,f:'JPG',kb:200,ok:false,why:'JPG cannot be transparent. Use PNG or WEBP.'},
+      {n:'logo.png',w:400,hh:400,f:'PNG',kb:120,ok:false,why:'One side must be exactly 512 px.'},
+      {n:'dog.webp',w:512,hh:380,f:'WEBP',kb:90,ok:true,why:'One side is 512 px and the other is smaller. That works.'},
+      {n:'party.png',w:512,hh:512,f:'PNG',kb:740,ok:false,why:'Over the 512 KB limit.'},
+      {n:'poster.png',w:1024,hh:1024,f:'PNG',kb:300,ok:false,why:'Too big. Resize so one side is exactly 512 px.'},
+      {n:'meme.webp',w:512,hh:512,f:'WEBP',kb:48,ok:true,why:'Small WEBP at 512 px. Good.'}
+    ];
+    const sel=new Set(); let checked=false;
+    const grid=h('div',{class:'files'});
+    const btns=files.map((f,i)=>{
+      const b=h('button',{class:'file','aria-pressed':'false',type:'button'},
+        h('span',{class:'nm'},f.n),
+        h('span',{class:'mt'},f.w+' × '+f.hh+' · '+f.f+' · '+f.kb+' KB'));
+      b.addEventListener('click',()=>{
+        if(S.done)return;
+        sel.has(i)?sel.delete(i):sel.add(i);
+        b.setAttribute('aria-pressed',sel.has(i));
+      });
+      grid.append(b);return b;
+    });
+    const check=h('button',{class:'btn',type:'button'},'Check');
+    check.addEventListener('click',()=>{
+      if(S.done)return;
+      let wrong=0;
+      files.forEach((f,i)=>{
+        if(sel.has(i)!==f.ok){wrong++;
+          btns[i].classList.add('no');
+          if(!btns[i].querySelector('.why'))btns[i].append(h('span',{class:'why'},f.why));
+        } else btns[i].classList.remove('no');
+      });
+      if(wrong===0){
+        files.forEach((f,i)=>{btns[i].classList.add('ok');if(!btns[i].querySelector('.why'))btns[i].append(h('span',{class:'why'},f.why));});
+        ctx.win('All correct. Three files qualify.');
+      } else ctx.miss(wrong+' wrong. The red cards say why. Fix your picks and check again.');
+    });
+    box.append(grid,h('div',{class:'row'},check));
+  }
+
+  /* ---------- Level 2: cut it out ---------- */
+  function lvl2(box,ctx){
+    const st={erased:false,outlined:false};
+    const svgNS='<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mochi on a striped background">'+
+      '<defs><pattern id="stripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="24" height="24" fill="#9ad8d0"/><rect width="12" height="24" fill="#7cc9bf"/></pattern>'+
+      '<pattern id="checker" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" style="fill:var(--checkB)"/><rect width="10" height="10" style="fill:var(--checkA)"/><rect x="10" y="10" width="10" height="10" style="fill:var(--checkA)"/></pattern></defs>'+
+      '<rect id="bg" class="erase" width="240" height="240" fill="url(#stripes)"/>'+
+      '<g transform="translate(20 20) scale(1)" id="mo" pointer-events="none">'+mochi(false).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g></svg>';
+    const stage=h('div',{class:'stage',html:svgNS});
+    const bg=$('#bg',stage), mo=$('#mo g',stage)||stage.querySelector('#mo > g');
+    const s1=h('div',{class:'step'},h('span',{class:'tick'}),h('span',{},'Click the striped background to erase it.'));
+    const s2=h('div',{class:'step'},h('span',{class:'tick'}),h('span',{},'Add the white outline.'));
+    const outBtn=h('button',{class:'btn ghost',type:'button',disabled:''},'Add outline');
+    const exp=h('button',{class:'btn',type:'button',disabled:''},'Export 512 × 512 PNG');
+    function sync(){
+      s1.classList.toggle('on',st.erased); s2.classList.toggle('on',st.outlined);
+      bg.setAttribute('fill',st.erased?'url(#checker)':'url(#stripes)');
+      bg.classList.toggle('erase',!st.erased);
+      outBtn.disabled=!st.erased||st.outlined;
+      if(mo) mo.setAttribute('filter',st.outlined?'url(#outline)':'');
+      exp.disabled=!(st.erased&&st.outlined);
+    }
+    bg.addEventListener('click',()=>{ if(!st.erased&&!S.done){st.erased=true;ctx.say('Background gone. The grey squares show it is transparent.','info');sync();}});
+    outBtn.addEventListener('click',()=>{ if(st.erased&&!S.done){st.outlined=true;ctx.say('Outline added. Mochi now pops on any chat theme.','info');sync();}});
+    exp.addEventListener('click',()=>ctx.win('Exported. Save stickers as PNG or WEBP so the transparency survives.'));
+    box.append(h('div',{class:'stageRow'},stage,h('div',{class:'steps'},s1,s2,h('div',{class:'row'},outBtn,exp))));
+    sync();
+  }
+
+  /* ---------- Level 3: fit the canvas ---------- */
+  function lvl3(box,ctx){
+    const st={cx:.28,cy:.72,s:46};
+    const cvs=h('div',{class:'cvs'});
+    const safe=h('div',{class:'safe'});
+    const stk=h('div',{class:'drag',tabindex:'0',role:'img','aria-label':'Mochi sticker. Drag or use arrow keys to move.',html:mochi(true)});
+    cvs.append(safe,stk);
+    const dim=h('div',{class:'dim'});
+    const range=h('input',{type:'range',id:'sz',min:'30',max:'110',value:String(st.s)});
+    const exp=h('button',{class:'btn',type:'button',disabled:''},'Export 512 × 512 PNG');
+    function layout(){
+      const w=st.s/100;
+      stk.style.width=(w*100)+'%';
+      stk.style.left=((st.cx-w/2)*100)+'%';
+      stk.style.top=((st.cy-w/2)*100)+'%';
+      const px=Math.round(w*512);
+      dim.textContent='Sticker is about '+px+' × '+px+' px on the 512 × 512 canvas';
+      const l=st.cx-w/2,r=st.cx+w/2,t=st.cy-w/2,b=st.cy+w/2,e=.035;
+      const inside=l>=e&&t>=e&&r<=1-e&&b<=1-e;
+      const ok=w>=.72&&inside;
+      exp.disabled=!ok||S.done;
+      if(S.done)return;
+      if(w<.72) ctx.say('Too small. Stickers get tiny in chat, so fill most of the canvas.','info');
+      else if(!inside) ctx.say('Touching or crossing the edge. Keep Mochi inside the dashed margin.','info');
+      else ctx.say('Great fit. Export when ready.','good');
+    }
+    range.addEventListener('input',()=>{st.s=+range.value;layout();});
+    let drag=null;
+    stk.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:st.cx,cy:st.cy};stk.setPointerCapture(e.pointerId);});
+    stk.addEventListener('pointermove',e=>{
+      if(!drag||S.done)return;
+      const r=cvs.getBoundingClientRect();
+      st.cx=clamp(drag.cx+(e.clientX-drag.x)/r.width,0,1);
+      st.cy=clamp(drag.cy+(e.clientY-drag.y)/r.height,0,1);
+      layout();
+    });
+    stk.addEventListener('pointerup',()=>{drag=null;});
+    stk.addEventListener('pointercancel',()=>{drag=null;});
+    stk.addEventListener('keydown',e=>{
+      const m={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];
+      if(!m||S.done)return; e.preventDefault();
+      st.cx=clamp(st.cx+m[0],0,1);st.cy=clamp(st.cy+m[1],0,1);layout();
+    });
+    exp.addEventListener('click',()=>{
+      ctx.win('Nicely framed. Aim for a canvas the sticker fills with a little breathing room.');
+      exp.disabled=true;
+    });
+    box.append(h('div',{class:'cvsWrap'},cvs,
+      h('div',{class:'ctl'},
+        h('div',{},h('label',{for:'sz'},'Size'),range),dim,
+        h('div',{class:'row'},exp))));
+    layout();
+  }
+
+  /* ---------- Level 4: profile pic ---------- */
+  function photoSVG(){
+    return '<svg viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="520" fill="#8fd0ff"/><circle cx="90" cy="90" r="44" fill="#ffe27a"/>'+
+      '<path d="M0 400 Q130 320 260 390 T520 370 V520 H0Z" fill="#5fbf7a"/>'+
+      '<path d="M200 520 Q210 390 330 380 Q450 390 460 520Z" fill="#ff5d8f"/>'+
+      '<rect x="306" y="250" width="48" height="60" rx="14" fill="#e8b08a"/>'+
+      '<circle cx="330" cy="200" r="62" fill="#f2c29b"/>'+
+      '<path d="M266 190 Q270 128 332 134 Q392 138 394 192 Q370 160 330 160 Q292 160 266 190Z" fill="#3b2a24"/>'+
+      '<circle cx="308" cy="204" r="6" fill="#142033"/><circle cx="352" cy="204" r="6" fill="#142033"/>'+
+      '<path d="M310 232 Q330 248 350 232" stroke="#142033" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function lvl4(box,ctx){
+    const W=280, FX=330, FY=200, FR=62;
+    const st={tx:-30,ty:-70,z:.6};
+    const photo=h('div',{class:'photo',tabindex:'0',role:'img','aria-label':'Photo. Drag or use arrow keys to move.',html:photoSVG()});
+    const pfp=h('div',{class:'pfp'},photo,h('div',{class:'mask'}));
+    const pvPhoto=h('div',{class:'photo',html:photoSVG(),style:'cursor:default'});
+    const pv=h('div',{class:'pv'},pvPhoto);
+    const range=h('input',{type:'range',id:'zm',min:'40',max:'140',value:String(st.z*100)});
+    const exp=h('button',{class:'btn',type:'button',disabled:''},'Save profile pic');
+    function layout(){
+      photo.style.transform='translate('+st.tx+'px,'+st.ty+'px) scale('+st.z+')';
+      // small preview shows the same crop at 64px: circle is 200px of a 280px box
+      const k=64/200, off=(W/2-100);
+      pvPhoto.style.transform='translate('+((st.tx-off)*k)+'px,'+((st.ty-off)*k)+'px) scale('+(st.z*k)+')';
+      const fx=st.tx+FX*st.z, fy=st.ty+FY*st.z, r=FR*st.z;
+      const dist=Math.hypot(fx-W/2,fy-W/2);
+      const centred=dist<=16, sized=r>=46&&r<=92;
+      exp.disabled=!(centred&&sized)||S.done;
+      if(S.done)return;
+      if(!centred) ctx.say('The face is off-centre. Drag the photo so the face sits in the middle of the circle.','info');
+      else if(r<46) ctx.say('Centred, but the face is small. Zoom in.','info');
+      else if(r>92) ctx.say('Too close. Zoom out a little so the whole face fits.','info');
+      else ctx.say('Centred and easy to recognise. Save it.','good');
+    }
+    range.addEventListener('input',()=>{
+      const z2=+range.value/100, c=W/2;
+      st.tx=c-(c-st.tx)*(z2/st.z); st.ty=c-(c-st.ty)*(z2/st.z); st.z=z2; layout();
+    });
+    let drag=null;
+    photo.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx:st.tx,ty:st.ty};photo.setPointerCapture(e.pointerId);});
+    photo.addEventListener('pointermove',e=>{
+      if(!drag||S.done)return;
+      st.tx=drag.tx+(e.clientX-drag.x); st.ty=drag.ty+(e.clientY-drag.y); layout();
+    });
+    photo.addEventListener('pointerup',()=>{drag=null;});
+    photo.addEventListener('pointercancel',()=>{drag=null;});
+    photo.addEventListener('keydown',e=>{
+      const m={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];
+      if(!m||S.done)return; e.preventDefault(); st.tx+=m[0]; st.ty+=m[1]; layout();
+    });
+    exp.addEventListener('click',()=>{ctx.win('Looks great. Telegram will crop your upload to this circle.');exp.disabled=true;});
+    box.append(h('div',{class:'cvsWrap'},pfp,
+      h('div',{class:'ctl'},
+        h('div',{},h('label',{for:'zm'},'Zoom'),range),
+        h('div',{class:'preview'},pv,h('small',{},'How it looks in a chat list')),
+        h('div',{class:'row'},exp))));
+    layout();
+  }
+
+  /* ---------- Level 5: publish the pack ---------- */
+  function lvl5(box,ctx){
+    const correct=[
+      'Open the @Stickers bot in Telegram',
+      'Send /newpack',
+      'Type a name for your pack',
+      'Upload your 512 px PNG or WEBP as a file',
+      'Send one emoji that matches the sticker',
+      'Send /publish, then /skip for the icon',
+      'Pick a short link for the pack'
+    ];
+    let pool=correct.map((t,i)=>({t,i}));
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    if(pool.every((p,i)=>p.i===i)) pool.push(pool.shift());
+    const slots=new Array(correct.length).fill(null);
+    const list=h('ol',{class:'order'});
+    const poolEl=h('div',{class:'pool'});
+    const check=h('button',{class:'btn',type:'button',disabled:''},'Check order');
+    function draw(){
+      list.replaceChildren(); poolEl.replaceChildren();
+      slots.forEach((p,i)=>{
+        const b=h('button',{class:'slot'+(p?' filled':''),type:'button','aria-label':'Slot '+(i+1)+(p?': '+p.t+'. Tap to remove.':': empty')},
+          h('span',{class:'n'},String(i+1)),h('span',{},p?p.t:'Empty'));
+        b.addEventListener('click',()=>{if(S.done||!p)return;slots[i]=null;draw();});
+        list.append(h('li',{},b));
+      });
+      pool.forEach(p=>{
+        const used=slots.includes(p);
+        const c=h('button',{class:'chip',type:'button'},p.t); if(used)c.disabled=true;
+        c.addEventListener('click',()=>{if(S.done)return;const k=slots.indexOf(null);if(k<0)return;slots[k]=p;draw();});
+        poolEl.append(c);
+      });
+      check.disabled=slots.includes(null)||S.done;
+    }
+    check.addEventListener('click',()=>{
+      if(S.done||slots.includes(null))return;
+      let right=0;
+      const btns=list.querySelectorAll('.slot');
+      slots.forEach((p,i)=>{const ok=p.i===i; if(ok)right++; btns[i].classList.remove('filled');btns[i].classList.add(ok?'ok':'no');});
+      if(right===correct.length) ctx.win('Pack published. Share the link and watch the stickers spread.');
+      else{
+        ctx.miss(right+' of '+correct.length+' in the right place. Tap a red step to remove it and try again.');
+        list.querySelectorAll('.slot.ok').forEach(x=>x.disabled=true);
+        // clear wrong ones so the player can re-place them
+        slots.forEach((p,i)=>{if(p.i!==i)slots[i]=null;});
+        setTimeout(()=>{ if(!S.done){ const keep=slots.map(p=>p); draw(); list.querySelectorAll('.slot').forEach((el,i)=>{ if(keep[i]) el.classList.add('ok'); }); } },900);
+      }
+    });
+    box.append(list,h('div',{class:'lesson'},h('p',{},'Steps to place:')),poolEl,h('div',{class:'row'},check));
+    draw();
+  }
+
+  /* ---------- Finale ---------- */
+  function finale(app){
+    const max=LEVELS.length*100;
+    const rank=S.score>=max*.9?'Sticker Master':S.score>=max*.6?'Pack Maker':'Rookie';
+    const again=h('button',{class:'btn',type:'button'},'Play again');
+    again.addEventListener('click',()=>{S.lvl=0;S.score=0;S.mist=0;S.done=false;render();window.scrollTo({top:0});});
+    app.append(h('section',{class:'card final'},
+      h('span',{class:'badge',html:mochi(true)}),
+      h('h2',{},rank),
+      h('div',{class:'big'},S.score+' / '+max),
+      h('div',{class:'lesson',style:'text-align:left;width:100%'},
+        h('p',{},'Your cheat sheet:'),
+        h('ul',{},[
+          'Static sticker: PNG or WEBP, one side exactly 512 px, under 512 KB, transparent background.',
+          'Cut out the subject, add a white outline, fill the canvas but keep a small margin.',
+          'Profile pictures are cropped to a circle. Centre the face and zoom in.',
+          'Make packs with @Stickers: /newpack, name, upload as a file, emoji, /publish.',
+          'Bonus: video stickers are WEBM (VP9), up to 3 seconds, under 256 KB, no sound.'
+        ].map(t=>h('li',{},t)))),
+      again));
+  }
+
+  render();
+})();
+</script>
+
+</body></html>
